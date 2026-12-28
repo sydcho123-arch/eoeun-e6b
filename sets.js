@@ -131,14 +131,14 @@ function step(){var el=Date.now()-t0;if(el>4200){fxStop();return}if(nb<7&&el>nb*
 function lab(el,S){var ss=window.__rvSess?window.__rvSess(S.link.split("|")[0]):"";el.style.display="flex";el.style.alignItems="center";el.style.gap="8px";var t=document.createElement("span");t.textContent=fmtD(S.link)+" · "+S.title;t.style.cssText="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";el.appendChild(t);if(ss){var g=document.createElement("span");g.textContent=ss;g.style.cssText="flex:none;font-size:12px;font-weight:700;line-height:1.5;color:var(--accent);background:var(--soft);border-radius:999px;padding:0 8px;white-space:nowrap";el.appendChild(g)}}
 /* ===== 2026-11-24 선생님: 📝 종합테스트 — 블록(1~8회차)이 끝나면 그 블록 문제 풀기 세트에서 4지선다 50 · 5지선다 50 · 서술형 50 문제은행을 자동으로 만들고, 한 번에 4지 10 · 5지 10 · 서술형 5 = 25문제를 랜덤 출제 ===== */
 window.ZGCFG=[{"id":"zg-wh","title":"의문사 + to+v 종합테스트","sets":["e6b-1123-17","e6b-1123-18","e6b-1130-19"],"open":1},{"id":"zg-to","title":"to+v 명사적 용법 종합테스트","sets":["e6b-1109-14","e6b-1109-15","e6b-1113-10","e6b-1113-11","e6b-1116-12","e6b-1116-13","e6b-1120-16"],"open":1},{"id":"zg-pn","title":"대명사 종합테스트","sets":["e6b-1012-7","e6b-1019-8","e6b-1023-9"],"open":1},{"id":"zg-mv","title":"조동사 종합테스트","sets":["e6b-1005-4","e6b-1005-5"],"open":1}];
-var ZT=null;
+var ZTEND={"4":7};var ZT=null;
 function ztHash(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function ztRng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function ztBlocks(){var B=(typeof DATA!=="undefined"&&DATA&&DATA.blocks)||[];return B.slice().sort(function(a,b){return a.index-b.index})}
 function ztBlkOf(B,d){for(var i=0;i<B.length;i++)for(var j=0;j<B[i].sessions.length;j++)if(B[i].sessions[j].date===d)return B[i].index;var best=null;B.forEach(function(b){var ds=b.sessions.map(function(x){return x.date}).sort();if(ds.length&&d>=ds[0])best=b.index});return best}
 function ztKind(it){if(!it||it.m)return null;if(it.w)return(it.ans&&it.ans.length)?"w":null;if(!it.o)return null;if(it.o.length===4)return"4";if(it.o.length===5)return"5";return null}
 function ztBuild(){if(ZT)return ZT;ZT=[];try{var B=ztBlocks();if(!B.length)return ZT;var maxI=B[B.length-1].index;
- B.forEach(function(b){var mseq=0;b.sessions.forEach(function(x){if(x.seq>mseq)mseq=x.seq});var done=mseq>=8||b.index<maxI;
+ B.forEach(function(b){var mseq=0;b.sessions.forEach(function(x){if(x.seq>mseq)mseq=x.seq});var done=mseq>=8||b.index<maxI||!!ZTEND[b.index];/* 12-28 선생님: 4블록은 7회차로 끝 → 종합테스트 열기 */
   var src=SETS.filter(function(S){return ztBlkOf(B,S.link.split("|")[0])===b.index}).sort(function(x,y){return x.link<y.link?-1:x.link>y.link?1:0});
   var T={id:"zt-b"+b.index,zt:1,blk:b.index,title:b.index+"블록 종합테스트",done:done,seq:mseq,nsets:src.length,items:[]};
   if(done&&src.length){var rnd=ztRng(ztHash("zt"+b.index+"|"+src.map(function(S){return S.id}).join(",")));
@@ -146,7 +146,7 @@ function ztBuild(){if(ZT)return ZT;ZT=[];try{var B=ztBlocks();if(!B.length)retur
    ["4","5","w"].forEach(function(k){var pools=src.map(function(S,si){var a=[];S.items.forEach(function(it){if(ztKind(it)===k)a.push([it,si])});for(var i=a.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a});
     var got=0,guard=0;while(got<50&&guard<5000){guard++;var any=false;for(var p=0;p<pools.length&&got<50;p++){var P=pools[p];while(P.length){var x=P.shift(),it=x[0],key=k+"|"+it.q+"|"+(it.o||[]).join("/");if(seen[key])continue;seen[key]=1;T.items.push(Object.assign({},it,{__g:x[1]}));got++;any=true;break}}if(!any)break}cnt[k]=got});
    T.cnt=cnt;var nk=[];src.forEach(function(S){var g=window.__rvGroup?window.__rvGroup(S.link):"";if(g&&nk.indexOf(g)<0)nk.push(g)});T.kinds=nk;
-   T.sub="1~8회차 · 문법 "+(nk.length||src.length)+"종류 · 4지선다 10 · 5지선다 10 · 서술형 5";
+   T.sub="1~"+(ZTEND[b.index]||8)+"회차 · 문법 "+(nk.length||src.length)+"종류 · 4지선다 10 · 5지선다 10 · 서술형 5";
    if(!(cnt["4"]&&cnt["5"]&&cnt["w"]))T.items=[]}
   ZT.push(T)});
  /* 2026-12-01 선생님: 📝 문법별 종합테스트 — 선생님이 묶은 세트(2~4회분)로 만들고, 선생님이 요청할 때 open:1 로 열림. 문제은행·출제·등급은 블록 종합테스트와 같음 */
@@ -171,7 +171,7 @@ function ztSheet(S){var d=document.createElement("details");d.className="ztsheet
 function ztRender(box,row0){var T=ztBuild();var h=document.createElement("div");h.className="kh";h.textContent="📝 종합테스트 · 블록(1~8회차)이 끝나면 열려요";box.appendChild(h);
  var info=document.createElement("div");info.className="ztinfo";info.innerHTML="한 번에 <b>25문제</b> (4지선다 10 · 5지선다 10 · 서술형 5) · 블록의 모든 문법이 섞여 나와요 · <b>18개 이상</b> 맞으면 통과";box.appendChild(info);
  var shown=0;T.filter(function(t){return !t.zg}).slice().reverse().forEach(function(t){if(!t.done){if(!t.nsets&&!t.seq)return;var lk=document.createElement("div");lk.className="qtrow ztlock";var b=document.createElement("b");b.textContent="🔒 "+t.title;var s=document.createElement("small");s.textContent="8회차가 끝나면 열려요 · 지금 "+t.seq+" / 8회차";lk.append(b,s);box.appendChild(lk);shown++;return}
-  if(!t.items.length)return;var r=rec(t.id);var bt=document.createElement("button");bt.type="button";bt.className="qtrow zt"+(r?" done":"");var b2=document.createElement("b");b2.style.cssText="display:flex;align-items:center;gap:8px";var tt=document.createElement("span");tt.textContent="📝 "+t.title;tt.style.cssText="flex:1;min-width:0";var bg=document.createElement("span");bg.textContent=t.blk+"블록 1~8회차";bg.style.cssText="flex:none;font-size:12px;font-weight:700;line-height:1.5;color:var(--accent);background:var(--soft);border-radius:999px;padding:0 8px;white-space:nowrap";b2.append(tt,bg);
+  if(!t.items.length)return;var r=rec(t.id);var bt=document.createElement("button");bt.type="button";bt.className="qtrow zt"+(r?" done":"");var b2=document.createElement("b");b2.style.cssText="display:flex;align-items:center;gap:8px";var tt=document.createElement("span");tt.textContent="📝 "+t.title;tt.style.cssText="flex:1;min-width:0";var bg=document.createElement("span");bg.textContent=t.blk+"블록 1~"+(ZTEND[t.blk]||8)+"회차";bg.style.cssText="flex:none;font-size:12px;font-weight:700;line-height:1.5;color:var(--accent);background:var(--soft);border-radius:999px;padding:0 8px;white-space:nowrap";b2.append(tt,bg);
   var sm=document.createElement("small");smset(sm,t,r);bt.append(b2,sm);bt.addEventListener("click",function(){openQz(t)});var w=document.createElement("div");w.className="qtw";w.appendChild(bt);histBlock(t).forEach(function(x){w.appendChild(x)});box.appendChild(w);shown++});
  if(!shown){var e=document.createElement("div");e.className="ztinfo";e.textContent="아직 끝난 블록이 없어요. 8회차까지 끝나면 종합테스트가 생겨요!";box.appendChild(e)}
  var G=T.filter(function(t){return t.zg&&t.done&&t.items.length});if(G.length){var h2=document.createElement("div");h2.className="kh";h2.style.marginTop="18px";h2.textContent="📝 문법별 종합테스트";box.appendChild(h2);
